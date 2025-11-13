@@ -445,7 +445,15 @@ public class TopicPartitionWriter {
   }
 
   public void buffer(SinkRecord sinkRecord) {
-    buffer.add(sinkRecord);
+    final Object value = sinkRecord.value();
+    final boolean isAlreadyPresent = buffer.stream()
+        .anyMatch(record -> record.value().equals(value));
+
+    if (isAlreadyPresent) {
+      log.warn("$$$ record is already present -> {}", sinkRecord);
+    } else {
+      buffer.add(sinkRecord);
+    }
   }
 
   public Long getOffsetToCommitAndReset() {
